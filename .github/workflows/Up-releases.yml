@@ -19,14 +19,6 @@ on:
         description: '仓库内文件路径（每行一个）'
         required: false
         type: string
-      direct_urls:
-        description: '外部文件下载直链（每行一个）'
-        required: false
-        type: string
-      artifact_names:
-        description: '本次运行中的 Artifact 名称（每行一个，用于下载“本地存储”文件）'
-        required: false
-        type: string
 
 permissions:
   contents: write
@@ -66,17 +58,6 @@ jobs:
             echo "Downloaded: $url -> $filename"
           done
 
-      - name: 下载本次运行的 Artifacts（本地存储替代方案）
-        if: inputs.artifact_names != ''
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "${{ inputs.artifact_names }}" | while IFS= read -r artifact; do
-            [ -z "$artifact" ] && continue
-            gh run download ${{ github.run_id }} --name "$artifact" --dir release-assets
-            echo "Downloaded artifact: $artifact"
-          done
 
       - name: 确定 Release Tag
         id: tag
