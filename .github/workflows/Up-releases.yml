@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag（留空则自动生成 manual-release-<run_number>）'
+        description: 'Release tag（留空则自动生成 v<run_number>）'
         required: false
         type: string
       release_name:
