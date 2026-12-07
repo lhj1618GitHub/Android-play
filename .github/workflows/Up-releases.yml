@@ -4,19 +4,20 @@ on:
   workflow_dispatch:
     inputs:
       publish_target:
-        description: '发布目标：github=本仓库 Releases，gitee=Gitee 仓库 Releases'
+        description: '发布目标：github=本仓库 Releases，gitee=Gitee 仓库 Releases，both=两者都发布'
         required: true
         type: choice
         options:
           - github
           - gitee
+          - both
         default: github
       release_tag:
         description: 'Release tag（留空则自动生成 manual-release-<run_number>）'
         required: false
         type: string
       release_name:
-        description: 'Release 名称（留空则使用 tag 名称）'
+        description: 'Release 标题（留空则使用 tag 名称）'
         required: false
         type: string
       release_body:
@@ -32,11 +33,11 @@ on:
         required: false
         type: string
       gitee_token:
-        description: 'Gitee 私人令牌（publish_target=gitee 时必填）'
+        description: 'Gitee 私人令牌（publish_target=gitee 或 both 时必填）'
         required: false
         type: string
       gitee_repo:
-        description: 'Gitee 仓库，格式 owner/repo（publish_target=gitee 时必填）'
+        description: 'Gitee 仓库，格式 owner/repo（publish_target=gitee 或 both 时必填）'
         required: false
         type: string
 
@@ -96,7 +97,7 @@ jobs:
           if [ -n "${{ inputs.release_tag }}" ]; then
             echo "tag=${{ inputs.release_tag }}" >> $GITHUB_OUTPUT
           else
-            echo "tag=manual-release-${{ github.run_number }}" >> $GITHUB_OUTPUT
+            echo "tag=actions-${{ github.run_number }}" >> $GITHUB_OUTPUT
           fi
 
       - name: 检查待发布文件是否为空
@@ -108,7 +109,7 @@ jobs:
           fi
 
       - name: 发布 GitHub Release（本仓库）
-        if: inputs.publish_target == 'github'
+        if: inputs.publish_target == 'github' || inputs.publish_target == 'both'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
@@ -119,7 +120,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: 发布 Gitee Release（Gitee 仓库）
-        if: inputs.publish_target == 'gitee'
+        if: inputs.publish_target == 'gitee' || inputs.publish_target == 'both'
         shell: bash
         env:
           GITEE_TOKEN: ${{ inputs.gitee_token }}
@@ -131,9 +132,9 @@ jobs:
           set -euo pipefail
           API="https://gitee.com/api/v5"
 
-          # 必填校验：选择 gitee 时 token/repo 不能为空
+          # 必填校验：选择 gitee 或 both 时 token/repo 不能为空
           if [ -z "${GITEE_TOKEN:-}" ] || [ -z "${GITEE_REPO:-}" ]; then
-            echo "::error::publish_target=gitee 时必须填写 gitee_token 和 gitee_repo"
+            echo "::error::publish_target=gitee 或 both 时必须填写 gitee_token 和 gitee_repo"
             exit 1
           fi
 
