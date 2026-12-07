@@ -1,10 +1,10 @@
-name: UP Release
+name: Up Release
 
 on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag（留空则自动生成 v<run_number>）'
+        description: 'Release tag（留空则自动生成 v-<run_number>）'
         required: false
         type: string
       release_name:
@@ -16,7 +16,11 @@ on:
         required: false
         type: string
       repo_file_paths:
-        description: '仓库内文件路径（每行一个）'
+        description: '仓库内文件路径（多个用英文逗号分隔，例如 a.zip,dist/b.tar.gz）'
+        required: false
+        type: string
+      direct_urls:
+        description: '外部文件下载直链（多个用英文逗号分隔）'
         required: false
         type: string
 
@@ -36,8 +40,12 @@ jobs:
       - name: 收集仓库内文件
         if: inputs.repo_file_paths != ''
         shell: bash
+        env:
+          REPO_FILE_PATHS: ${{ inputs.repo_file_paths }}
         run: |
-          echo "${{ inputs.repo_file_paths }}" | while IFS= read -r path; do
+          IFS=',' read -ra paths <<< "$REPO_FILE_PATHS"
+          for path in "${paths[@]}"; do
+            path=$(echo "$path" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
             [ -z "$path" ] && continue
             if [ -f "$path" ]; then
               cp "$path" release-assets/
@@ -50,14 +58,17 @@ jobs:
       - name: 下载直链文件
         if: inputs.direct_urls != ''
         shell: bash
+        env:
+          DIRECT_URLS: ${{ inputs.direct_urls }}
         run: |
-          echo "${{ inputs.direct_urls }}" | while IFS= read -r url; do
+          IFS=',' read -ra urls <<< "$DIRECT_URLS"
+          for url in "${urls[@]}"; do
+            url=$(echo "$url" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
             [ -z "$url" ] && continue
-            filename=$(basename "$url")
-            curl -L -o "release-assets/$filename" "$url"
+            filename=$(basename "${url%%\?*}")
+            curl -fL -o "release-assets/$filename" "$url"
             echo "Downloaded: $url -> $filename"
           done
-
 
       - name: 确定 Release Tag
         id: tag
