@@ -3,12 +3,20 @@ name: Up Release
 on:
   workflow_dispatch:
     inputs:
+      publish_target:
+        description: '发布目标：github=本仓库 Releases，gitee=Gitee 仓库 Releases'
+        required: true
+        type: choice
+        options:
+          - github
+          - gitee
+        default: github
       release_tag:
-        description: 'Release tag（留空则自动生成 v-<run_number>）'
+        description: 'Release tag（留空则自动生成 manual-release-<run_number>）'
         required: false
         type: string
       release_name:
-        description: 'Release 标题（留空则使用 tag 名称）'
+        description: 'Release 名称（留空则使用 tag 名称）'
         required: false
         type: string
       release_body:
@@ -16,11 +24,19 @@ on:
         required: false
         type: string
       repo_file_paths:
-        description: '仓库内文件路径（多个用英文逗号分隔，例如 a.zip,dist/b.tar.gz）'
+        description: '仓库内文件或单层目录路径（逗号分隔；目录会收集其下所有文件）'
         required: false
         type: string
       direct_urls:
-        description: '外部文件下载直链（多个用英文逗号分隔）'
+        description: '外部文件下载直链（逗号分隔）'
+        required: false
+        type: string
+      gitee_token:
+        description: 'Gitee 私人令牌（publish_target=gitee 时必填）'
+        required: false
+        type: string
+      gitee_repo:
+        description: 'Gitee 仓库，格式 owner/repo（publish_target=gitee 时必填）'
         required: false
         type: string
 
@@ -37,7 +53,7 @@ jobs:
       - name: 准备 release-assets 目录
         run: mkdir -p release-assets
 
-      - name: 收集仓库内文件
+      - name: 收集仓库内文件（支持单层目录）
         if: inputs.repo_file_paths != ''
         shell: bash
         env:
@@ -49,9 +65,12 @@ jobs:
             [ -z "$path" ] && continue
             if [ -f "$path" ]; then
               cp "$path" release-assets/
-              echo "Copied: $path"
+              echo "Copied file: $path"
+            elif [ -d "$path" ]; then
+              find "$path" -maxdepth 1 -type f -exec cp {} release-assets/ \;
+              echo "Copied all files from directory: $path"
             else
-              echo "::warning::仓库文件不存在，已跳过: $path"
+              echo "::warning::路径不存在，已跳过: $path"
             fi
           done
 
@@ -77,7 +96,7 @@ jobs:
           if [ -n "${{ inputs.release_tag }}" ]; then
             echo "tag=${{ inputs.release_tag }}" >> $GITHUB_OUTPUT
           else
-            echo "tag=action-${{ github.run_number }}" >> $GITHUB_OUTPUT
+            echo "tag=manual-release-${{ github.run_number }}" >> $GITHUB_OUTPUT
           fi
 
       - name: 检查待发布文件是否为空
@@ -88,7 +107,8 @@ jobs:
             exit 1
           fi
 
-      - name: 发布 Release
+      - name: 发布 GitHub Release（本仓库）
+        if: inputs.publish_target == 'github'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
@@ -97,3 +117,118 @@ jobs:
           files: release-assets/**/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 发布 Gitee Release（Gitee 仓库）
+        if: inputs.publish_target == 'gitee'
+        shell: bash
+        env:
+          GITEE_TOKEN: ${{ inputs.gitee_token }}
+          GITEE_REPO: ${{ inputs.gitee_repo }}
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+          RELEASE_NAME: ${{ inputs.release_name }}
+          RELEASE_BODY: ${{ inputs.release_body }}
+        run: |
+          set -euo pipefail
+          API="https://gitee.com/api/v5"
+
+          # 必填校验：选择 gitee 时 token/repo 不能为空
+          if [ -z "${GITEE_TOKEN:-}" ] || [ -z "${GITEE_REPO:-}" ]; then
+            echo "::error::publish_target=gitee 时必须填写 gitee_token 和 gitee_repo"
+            exit 1
+          fi
+
+          echo "=== Gitee 发布开始：repo=$GITEE_REPO, tag=$RELEASE_TAG ==="
+
+          # 1. 获取仓库信息，顺带校验 token 与仓库有效性
+          repo_resp=$(curl -sS -w "\n%{http_code}" \
+            "$API/repos/$GITEE_REPO?access_token=$GITEE_TOKEN" 2>/dev/null) || true
+          repo_code=$(echo "$repo_resp" | tail -n1)
+          repo_body=$(echo "$repo_resp" | sed '$d')
+
+          if [ "$repo_code" = "401" ]; then
+            echo "::warning::Gitee Token 无效或权限不足（401），已跳过 Gitee 发布"
+            exit 0
+          fi
+          if [ "$repo_code" = "404" ]; then
+            echo "::warning::Gitee 仓库不存在或无权访问（404），已跳过 Gitee 发布"
+            exit 0
+          fi
+          if [ "$repo_code" != "200" ]; then
+            echo "::warning::获取 Gitee 仓库信息失败（HTTP $repo_code），已跳过 Gitee 发布"
+            exit 0
+          fi
+
+          default_branch=$(echo "$repo_body" | python3 -c \
+            "import sys,json; print(json.load(sys.stdin).get('default_branch','master'))" 2>/dev/null || echo "master")
+          echo "Gitee 默认分支: $default_branch"
+
+          # 2. 查询该 tag 是否已有 Release，有则复用，无则创建
+          release_id=""
+          existing_resp=$(curl -sS -w "\n%{http_code}" \
+            "$API/repos/$GITEE_REPO/releases/tags/$RELEASE_TAG?access_token=$GITEE_TOKEN" 2>/dev/null) || true
+          existing_code=$(echo "$existing_resp" | tail -n1)
+          existing_body=$(echo "$existing_resp" | sed '$d')
+
+          if [ "$existing_code" = "200" ]; then
+            release_id=$(echo "$existing_body" | python3 -c \
+              "import sys,json; print(json.load(sys.stdin).get('id',''))" 2>/dev/null || true)
+            [ -n "$release_id" ] && echo "复用已有 Gitee Release: $release_id"
+          fi
+
+          if [ -z "$release_id" ]; then
+            create_resp=$(curl -sS -w "\n%{http_code}" -X POST \
+              "$API/repos/$GITEE_REPO/releases" \
+              --data-urlencode "access_token=$GITEE_TOKEN" \
+              --data-urlencode "tag_name=$RELEASE_TAG" \
+              --data-urlencode "name=${RELEASE_NAME:-$RELEASE_TAG}" \
+              --data-urlencode "body=${RELEASE_BODY:-}" \
+              --data-urlencode "target_commitish=$default_branch" 2>/dev/null) || true
+            create_code=$(echo "$create_resp" | tail -n1)
+            create_body=$(echo "$create_resp" | sed '$d')
+
+            if [ "$create_code" = "401" ]; then
+              echo "::warning::Gitee Token 无效或权限不足（401），已跳过 Gitee 发布"
+              exit 0
+            fi
+            if [ "$create_code" = "404" ]; then
+              echo "::warning::Gitee 仓库不存在或无权访问（404），已跳过 Gitee 发布"
+              exit 0
+            fi
+            if [ "$create_code" -ge 400 ] 2>/dev/null; then
+              echo "::warning::Gitee 创建 Release 失败（HTTP $create_code），已跳过"
+              echo "$create_body" | head -5
+              exit 0
+            fi
+
+            release_id=$(echo "$create_body" | python3 -c \
+              "import sys,json; print(json.load(sys.stdin).get('id',''))" 2>/dev/null || true)
+            if [ -z "$release_id" ]; then
+              echo "::warning::未能解析 Gitee Release ID，已跳过附件上传"
+              exit 0
+            fi
+            echo "新建 Gitee Release ID: $release_id"
+          fi
+
+          # 3. 逐个上传 release-assets/ 中的文件
+          success=0; failed=0
+          for f in release-assets/*; do
+            [ -f "$f" ] || continue
+            filename=$(basename "$f")
+            code=$(curl -sS -o /tmp/gitee_upload_resp -w "%{http_code}" -X POST \
+              "$API/repos/$GITEE_REPO/releases/$release_id/attach_files" \
+              -F "access_token=$GITEE_TOKEN" \
+              -F "file=@$f;filename=$filename" 2>/dev/null) || code="000"
+
+            if [ "$code" = "201" ] || [ "$code" = "200" ]; then
+              echo "  ✓ 已上传: $filename"
+              success=$((success+1))
+            elif [ "$code" = "401" ]; then
+              echo "::warning::上传附件时 Gitee Token 失效（401），停止 Gitee 发布"
+              exit 0
+            else
+              echo "  ⚠ 上传失败（HTTP $code），跳过: $filename"
+              failed=$((failed+1))
+            fi
+          done
+
+          echo "=== Gitee 发布完成：成功 $success 个，失败 $failed 个 ==="
