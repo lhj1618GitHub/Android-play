@@ -77,7 +77,7 @@ jobs:
           if [ -n "${{ inputs.release_tag }}" ]; then
             echo "tag=${{ inputs.release_tag }}" >> $GITHUB_OUTPUT
           else
-            echo "tag=manual-release-${{ github.run_number }}" >> $GITHUB_OUTPUT
+            echo "tag=action-${{ github.run_number }}" >> $GITHUB_OUTPUT
           fi
 
       - name: 检查待发布文件是否为空
