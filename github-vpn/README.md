@@ -5,3 +5,8 @@
 ```
 https://gitee.com/lhj1618/github-mobile/blob/master/proxy.pac
 ```
+
+- Github
+```
+https://gh-proxy.org/https://raw.githubusercontent.com/lhj3432/
+```
