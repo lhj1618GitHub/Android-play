@@ -52,7 +52,7 @@
 
 - [Xime-lite](https://github.com/lhj3432/Xime-lite) 基于Xime输入法修改的精简版中文输入法，完全离线，仅简体拼音和拼音九键，无语音输入
 
-- [GKD](https://gkd.li/guide/) - [Github](https://github.com/gkd-kit/gkd) - [我的仓库GGKD](https://github.com/lhj1618GitHub/GGKD) Android端用自定义/订阅规则的方式模拟点击/长按/滑动/返回键等方式操控手机，常用于跳过APP广告/自动化流程操控，支持无障碍/adb特权/无线调试/shizuku/root
+- [GKD](https://gkd.li/guide/) - [Github](https://github.com/gkd-kit/gkd) - [我的仓库GGKD](https://github.com/lhj3432/GGKD) Android端用自定义/订阅规则的方式模拟点击/长按/滑动/返回键等方式操控手机，常用于跳过APP广告/自动化流程操控，支持无障碍/adb特权/无线调试/shizuku/root
 
 - githup - [Github](https://github.com/Buwrt/githup) 小巧的第三方Github客户端，使用token登陆，内置仓库单文件下载/编辑/上传/代理加速/翻译等功能
 
@@ -77,7 +77,7 @@
 - github 加速
     - [speed](https://github.com/zejiahuang/speed) 配合 [代理pac文件](./github-vpn/README.md)
 
-- [其它小工具](https://lhj1618github.github.io/html)
+- [其它小工具](https://lhj3432.github.io/html)
 
 - 开源apk签名工具
     - [篱签](https://github.com/jasper2580/liqian)
