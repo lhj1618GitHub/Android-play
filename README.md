@@ -75,7 +75,7 @@
 ---
 
 - github 加速
-    - [speed](https://github.com/zejiahuang/speed) 配合 [代理pac文件](./github-vpn/README.md)
+    - [speed](https://github.com/zejiahuang/speed) 手动加载 [watt.txt](./github-vpn/watt.txt)规则文件，或配合 [代理pac文件](./github-vpn/README.md)
 
 - [其它小工具](https://lhj3432.github.io/html)
 
