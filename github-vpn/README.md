@@ -1,3 +1,8 @@
 在系统或浏览器代理设置里指向这个 PAC 文件即可
 
-- Chrome 使用系统 PAC，或通过扩展加载本地 PAC。
+
+- Gitee
+
+｀｀｀
+https://gitee.com/lhj1618/github-mobile/blob/master/proxy.pac
+｀｀｀
