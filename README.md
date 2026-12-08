@@ -8,7 +8,7 @@
 
 ## Shizuku
 - [Shizuku官网](https://shizuku.rikka.app/) - [Github](https://github.com/RikkaApps/Shizuku/releases) - 资源占用最小，匹配最快速，无额外功能。在Android17应用列表获取失效导致不能在面板取消相关权限，但不影响基本功能
-- [lhj1618/Shizuku](https://github.com/lhj1618GitHub/shizuku) 基于RikkaApps/Shizuku_v13.6.0版本修改，兼容安卓17的两种方案版本
+- [lhj3432/Shizuku](https://github.com/lhj3432/shizuku) 基于RikkaApps/Shizuku_v13.6.0版本修改，兼容安卓17的两种方案版本
 
 ## Root
 - [KernelSU官网](https://kernelsu.org/zh_CN/) - [Github](https://github.com/tiann/KernelSU) - 权限/模块管理器，支持临时root和永久root
