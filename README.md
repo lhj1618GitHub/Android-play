@@ -74,6 +74,8 @@
 
 ---
 
+- github [代理pac文件](./github-vpn/README.md)
+
 - [其它小工具](https://lhj1618github.github.io/html)
 
 - 开源apk签名工具
