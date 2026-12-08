@@ -50,7 +50,7 @@
 
 ## 其它APP
 
-- [Xime-lite](https://github.com/lhj1618GitHub/Xime-lite) 基于Xime输入法修改的精简版中文输入法，完全离线，仅简体拼音和拼音九键，无语音输入
+- [Xime-lite](https://github.com/lhj3432/Xime-lite) 基于Xime输入法修改的精简版中文输入法，完全离线，仅简体拼音和拼音九键，无语音输入
 
 - [GKD](https://gkd.li/guide/) - [Github](https://github.com/gkd-kit/gkd) - [我的仓库GGKD](https://github.com/lhj1618GitHub/GGKD) Android端用自定义/订阅规则的方式模拟点击/长按/滑动/返回键等方式操控手机，常用于跳过APP广告/自动化流程操控，支持无障碍/adb特权/无线调试/shizuku/root
 
