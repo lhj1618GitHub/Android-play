@@ -33,7 +33,7 @@
 
 - [MT管理器](https://mt2.cn/) - 开发者的文件管理器，支持apk文件编辑/签名等众多专业功能(收费)
 
--质感文件 - [Github](https://github.com/zhanghai/MaterialFiles) - 免费实用的文件管理器，支持FTP，可选shizuku/root管理系统内部文件
+- 质感文件 - [Github](https://github.com/zhanghai/MaterialFiles) - 免费实用的文件管理器，支持FTP，可选shizuku/root管理系统内部文件
 
 - [Canta](https://samolego.github.io/Canta/) - [Github](https://github.com/samolego/Canta) - 卸载当前用户系统应用，可还原，需shizuku。
     - 卸载小米[智能服务]会延长系统应用启动时间，直接删除这个目录内所有文件`/storage/emulated/0/Android/data/com.miui.systemAdSolution/files` ，然后新建空白文件 `miad` 就可以无广告了
