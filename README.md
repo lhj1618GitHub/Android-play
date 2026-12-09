@@ -8,7 +8,7 @@
 
 ## Shizuku
 - [Shizuku官网](https://shizuku.rikka.app/) - [Github](https://github.com/RikkaApps/Shizuku/releases) - 资源占用最小，匹配最快速，无额外功能。在Android17应用列表获取失效导致不能在面板取消相关权限，但不影响基本功能
-- [lhj3432/Shizuku](https://github.com/lhj3432/shizuku) 基于RikkaApps/Shizuku_v13.6.0版本修改，兼容安卓17的两种方案版本
+- [lhj3432/Shizuku](https://github.com/lhj3432/shizuku) 基于RikkaApps/Shizuku_v13.6.0版本修改，两种兼容安卓17方案的版本
 
 ## Root
 - [KernelSU官网](https://kernelsu.org/zh_CN/) - [Github](https://github.com/tiann/KernelSU) - 权限/模块管理器，支持临时root和永久root
@@ -31,9 +31,9 @@
 
 - 爱玩机工具箱 - [版本1](https://aiwanjitool.cn/) - [版本2](https://doc.byyoung.top/)
 
-- [MT管理器](https://mt2.cn/) - 开发者的文件管理器，支持apk文件编辑/签名等众多专业功能。内部收费
+- [MT管理器](https://mt2.cn/) - 开发者的文件管理器，支持apk文件编辑/签名等众多专业功能(收费)
 
-- [NP管理器](http://normalplayer.top/) 免费版开发者的文件管理器，近似MT管理器
+-质感文件 - [Github](https://github.com/zhanghai/MaterialFiles) - 免费实用的文件管理器，支持FTP，可选shizuku/root管理系统内部文件
 
 - [Canta](https://samolego.github.io/Canta/) - [Github](https://github.com/samolego/Canta) - 卸载当前用户系统应用，可还原，需shizuku。
     - 卸载小米[智能服务]会延长系统应用启动时间，直接删除这个目录内所有文件`/storage/emulated/0/Android/data/com.miui.systemAdSolution/files` ，然后新建空白文件 `miad` 就可以无广告了
